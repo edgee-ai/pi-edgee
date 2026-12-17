@@ -98,8 +98,10 @@ export default async function edgee(pi: ExtensionAPI): Promise<void> {
 
 	// Unnamed sessions get a name from their first prompt, then a model-written title
 	// when enabled; /name or --name still win. Fires before pi records the prompt,
-	// so any user entry means this is not the first.
+	// so any user entry means this is not the first. Runs started by a custom
+	// message (pi 1.x) carry no prompt to name from.
 	pi.on("before_agent_start", (event, ctx) => {
+		if (event.messageType === "custom") return;
 		if (!EdgeeSession.usesEdgee(ctx) || pi.getSessionName() || hasUserMessage(ctx)) return;
 		if (ompCompanion()) {
 			fallbackPrompt = event.prompt;

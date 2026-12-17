@@ -84,7 +84,7 @@ before enabling these capabilities in the plugin.
 - The CLI owns the session id and the end-of-session report.
 - A context this version cannot read (for example a newer `version`) disables the Edgee models for the run and shows an error. It never falls back to a stored login.
 
-Plain `pi` is unaffected: `/login edgee` keeps working as described above. The supported contract is advertised as `edgee.cliContract` in `package.json` (currently `1`), tested against pi 0.87.x.
+Plain `pi` is unaffected: `/login edgee` keeps working as described above. The supported contract is advertised as `edgee.cliContract` in `package.json` (currently `1`), tested against pi 1.10.x.
 
 If you installed this package yourself, keep it at `0.2.0` or newer to use it with `edgee launch pi`. The CLI skips its own copy when it finds yours.
 

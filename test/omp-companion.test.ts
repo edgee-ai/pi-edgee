@@ -144,6 +144,14 @@ describe("omp companion mode", () => {
 			handlers.get("before_agent_start")?.({ prompt: "Inspect this repo" }, ctx);
 			expect(state.name).toBe("Inspect this repo");
 		});
+
+		it("waits for a user prompt when a custom message starts the run", async () => {
+			const { handlers, state, ctx } = await started({});
+			handlers.get("before_agent_start")?.({ messageType: "custom", message: { content: "ping" } }, ctx);
+			expect(state.name).toBeUndefined();
+			handlers.get("before_agent_start")?.({ messageType: "user", prompt: "Inspect this repo" }, ctx);
+			expect(state.name).toBe("Inspect this repo");
+		});
 	});
 
 	it("does not subscribe to session_switch under pi", async () => {
