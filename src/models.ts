@@ -6,6 +6,9 @@ import { getAgentDir } from "@earendil-works/pi-coding-agent";
 
 import type { CatalogModel, CatalogProvider } from "./console-api.ts";
 
+/** pi 1.x splits model configs by type; pi 0.87 has only the chat shape. */
+type ChatModelConfig = Extract<ProviderModelConfig, { reasoning: boolean }>;
+
 /** Coding-app subscriptions: unreachable with an Edgee key. */
 const APP_PROVIDERS = new Set(["cursor", "github_copilot"]);
 
@@ -41,7 +44,7 @@ const THINKING_LEVELS = [
 	["max", "max"],
 ] as const;
 
-type ThinkingLevelMap = NonNullable<ProviderModelConfig["thinkingLevelMap"]>;
+type ThinkingLevelMap = NonNullable<ChatModelConfig["thinkingLevelMap"]>;
 
 export interface ModelMetadata {
 	context?: number;
@@ -104,7 +107,7 @@ export function buildModels(
 	ids: string[],
 	catalog: Map<string, ModelMetadata>,
 	gateway: string,
-): ProviderModelConfig[] {
+): ChatModelConfig[] {
 	return ids
 		.filter((id) => !catalog.get(id)?.appSubscriptionOnly)
 		.map((id) => {
@@ -113,7 +116,7 @@ export function buildModels(
 			const responses = RESPONSES_MODELS.has(id);
 			const input = (meta?.inputModalities ?? []).filter((m): m is "text" | "image" => m === "text" || m === "image");
 			const reasoning = (meta?.reasoningEfforts.length ?? 0) > 0;
-			const model: ProviderModelConfig = {
+			const model: ChatModelConfig = {
 				// The gateway id doubles as pi's model id so `--model anthropic/claude-sonnet-5` works.
 				id,
 				name: id,
@@ -128,7 +131,7 @@ export function buildModels(
 			if (reasoning) {
 				model.thinkingLevelMap = thinkingLevelMap(meta!.reasoningEfforts);
 				// The gateway maps pi's adaptive control onto whichever Claude upstream it picks.
-				if (anthropic) model.compat = { forceAdaptiveThinking: true } as ProviderModelConfig["compat"];
+				if (anthropic) model.compat = { forceAdaptiveThinking: true } as ChatModelConfig["compat"];
 			}
 			// Verified on Opus 5.5 through Mantle. Do not infer support from the
 			// provider or Claude family: Sonnet 5 rejects native tool changes.
