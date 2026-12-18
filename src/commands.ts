@@ -1,7 +1,7 @@
 import type { ExtensionAPI, ExtensionCommandContext } from "@earendil-works/pi-coding-agent";
 
 import { launchedByCli } from "./config.ts";
-import { ompCompanion } from "./host.ts";
+import { cliCommand, companion } from "./host.ts";
 import { ConsoleApi } from "./console-api.ts";
 import { currentCredential, type EdgeeCredential } from "./credentials.ts";
 import { formatReport } from "./report.ts";
@@ -27,9 +27,9 @@ const SUBCOMMANDS = [
 	{ value: "settings", label: "settings: compression for the pi key and session naming" },
 ];
 
-/** omp has no `/login edgee` here: the account comes from `edgee launch omp`. */
+/** Under omp or the relay there is no `/login edgee`: the account comes from the CLI. */
 function loginHint(): string {
-	return ompCompanion() ? "restart with `edgee launch omp`" : "run /login edgee";
+	return companion() ? `restart with \`${cliCommand()}\`` : "run /login edgee";
 }
 
 function requireLogin(ctx: ExtensionCommandContext): EdgeeCredential | undefined {
@@ -52,7 +52,7 @@ async function showStatus(ctx: ExtensionCommandContext, session: EdgeeSession): 
 			? `Logged in${credential.email ? ` as ${credential.email}` : ""} · org ${credential.orgName ?? credential.orgSlug}`
 			: `Not logged in (${loginHint()})`,
 		`Gateway: ${credential?.gatewayUrl ?? process.env.EDGEE_API_URL ?? "not configured"}`,
-		`Mode: ${launchedByCli() ? (ompCompanion() ? "edgee launch omp" : "edgee launch pi") : "standalone"}`,
+		`Mode: ${launchedByCli() ? cliCommand() : "standalone"}`,
 		`Session: ${session.id || "none"}${session.hasTraffic ? "" : " (no Edgee traffic yet)"}`,
 		`Metadata: ${metadataState(session)}`,
 	];

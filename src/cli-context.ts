@@ -31,6 +31,11 @@ export interface CliContext {
 	 * owns the provider (models.yml), this package only adds the statusline and session metadata.
 	 */
 	agent?: "omp";
+	/**
+	 * Hosts `edgee relay` forwards to Edgee (subdomains included). Companion mode: no
+	 * provider, statusline and session metadata for models served from these hosts.
+	 */
+	relayHosts?: string[];
 }
 
 type State = { status: "none" } | { status: "ok"; context: CliContext } | { status: "error"; message: string };
@@ -65,6 +70,12 @@ function url(value: unknown, field: string): string {
 		throw new Error(`"${field}" must be a URL`);
 	}
 	return raw.replace(/\/+$/, "");
+}
+
+function hosts(value: unknown, field: string): string[] | undefined {
+	if (value === undefined || value === null) return undefined;
+	if (!Array.isArray(value) || value.length === 0) throw new Error(`"${field}" must be a non-empty list`);
+	return value.map((host) => text(host, field).toLowerCase());
 }
 
 /** Strict boundary validation; never include field values in errors, they may be credentials. */
@@ -102,6 +113,7 @@ export function parseCliContext(raw: string): CliContext {
 		debugHeaders,
 		// Unknown agents are ignored so a newer CLI never turns this into a hard error.
 		agent: value.agent === "omp" ? "omp" : undefined,
+		relayHosts: hosts(value.relayHosts, "relayHosts"),
 	};
 }
 
