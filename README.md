@@ -106,6 +106,12 @@ CLI-pinned npm releases must include this transport change before it reaches
 
 It does not register a provider, `/login` or model discovery, and it leaves `EDGEE_API_KEY` in the environment because omp reads it from there on every request. The CLI prints the end-of-session report. Differences from pi: omp has no `before_provider_headers` or `model_select` event, reports `/new` and resume as `session_switch`, and gives shutdown handlers 2 s, so the metadata drain is shorter. omp titles unnamed sessions itself and drops its title once a name exists, so this package leaves the name to omp and only falls back to the first prompt if omp has not named the session 5 s after the first turn. The model-written titles of `sessionNaming: model` are skipped (omp has no direct streaming call for extensions). Tested against omp 18.6.x. Plain `omp` with `/login edgee` is not supported yet.
 
+## Running under `edgee relay pi` or `edgee relay omp`
+
+`edgee relay` keeps the agent's own providers and logins (GitHub Copilot, OpenAI, OpenAI Codex, …) and puts a local proxy in front of them that forwards their inference to Edgee. The CLI loads this package with a launch context that lists the forwarded hosts in `relayHosts`. In that mode the package registers no provider and no `/login`, like under omp, and adds the statusline, session metadata and `/edgee` for every model whose `baseUrl` host is one of those hosts or a subdomain of one. Models on other hosts reach their provider directly and show no Edgee status.
+
+The proxy adds the Edgee session and debug headers itself, so this package adds none. The first prompt still names an unnamed session, but no model-written title is requested: it would be billed to the user's own plan or key.
+
 ## Development
 
 ```sh
