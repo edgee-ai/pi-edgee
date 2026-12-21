@@ -62,7 +62,7 @@ before enabling these capabilities in the plugin.
 | `/edgee status` | Login, organization, gateway, session id and metadata sync state |
 | `/edgee stats` | Live totals for the current session |
 | `/edgee open` | Opens the session page in the Edgee console |
-| `/edgee settings` | Settings panel to turn tool result compression, tool surface reduction and output brevity on or off for the `pi` key, and to set session naming (`model` or `prompt`) and the naming model. Naming settings are local, stored in `~/.pi/agent/edgee/settings.json`. Each change saves immediately. |
+| `/edgee settings` | Turn tool result compression, tool surface reduction and output brevity on or off for the `pi` key without changing fallback, routing or other key settings. Session naming (`model` or `prompt`) and the naming model are stored locally in `~/.pi/agent/edgee/settings.json`. Each change saves immediately. |
 
 ## Environment
 

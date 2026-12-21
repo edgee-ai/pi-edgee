@@ -27,26 +27,13 @@ export interface Compression {
 	output_brevity: boolean;
 }
 
-export interface ModelRoute {
-	model: string;
-}
-
 export interface ApiKeyItem {
 	id: string;
 	key?: string;
 	created?: string;
 	expires_at?: string;
 	compression?: Compression;
-	fallbacks?: ModelRoute[] | null;
-	reroutes?: ModelRoute[] | null;
 	byok_only?: boolean;
-}
-
-export interface KeySettings {
-	compression: Compression;
-	fallback: boolean;
-	fallbacks: ModelRoute[] | null;
-	reroutes: ModelRoute[] | null;
 }
 
 /** Live per-session totals. Costs are nano-USD. */
@@ -175,10 +162,10 @@ export class ConsoleApi {
 		});
 	}
 
-	updateApiKey(orgId: string, keyId: string, settings: KeySettings, signal?: AbortSignal): Promise<unknown> {
+	updateApiKeyCompression(orgId: string, keyId: string, compression: Compression, signal?: AbortSignal): Promise<unknown> {
 		return this.request(`/v1/organizations/${orgId}/api_keys/${keyId}`, {
 			method: "POST",
-			body: settings,
+			body: { compression },
 			signal,
 		});
 	}
