@@ -9,7 +9,6 @@ import {
 	COMPRESSION_OPTIONS,
 	CURRENT_MODEL,
 	compressionOf,
-	keySettings,
 	NAMING_LABEL,
 	NAMING_MODEL_LABEL,
 	namingModelChoices,
@@ -114,7 +113,7 @@ async function editSettings(ctx: ExtensionCommandContext): Promise<void> {
 	}
 	await writeSettings(local);
 	if (remote && compression) {
-		await remote.api.updateApiKey(remote.credential.orgId, remote.credential.apiKeyId, keySettings(remote.key, compression));
+		await remote.api.updateApiKeyCompression(remote.credential.orgId, remote.credential.apiKeyId, compression);
 	}
 	ctx.ui.notify("Edgee settings saved; they apply to the next request or new session.", "info");
 }

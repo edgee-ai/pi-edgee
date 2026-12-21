@@ -3,7 +3,7 @@ import { DynamicBorder, getSelectListTheme, getSettingsListTheme } from "@earend
 import { type Component, Container, SelectList, type SettingItem, SettingsList, type TUI, Text } from "@earendil-works/pi-tui";
 
 import { PROVIDER_ID } from "./config.ts";
-import type { ApiKeyItem, Compression, ConsoleApi, KeySettings, ModelRoute } from "./console-api.ts";
+import type { ApiKeyItem, Compression, ConsoleApi } from "./console-api.ts";
 import type { EdgeeCredential } from "./credentials.ts";
 import { readSettings, writeSettings } from "./settings.ts";
 
@@ -25,17 +25,6 @@ export function compressionOf(key: ApiKeyItem): Compression {
 		tool_result_trimming: key.compression?.tool_result_trimming ?? false,
 		tool_surface_reduction: key.compression?.tool_surface_reduction ?? false,
 		output_brevity: key.compression?.output_brevity ?? false,
-	};
-}
-
-/** Routing is not offered for pi (same as `edgee settings pi`): send it back untouched. */
-export function keySettings(key: ApiKeyItem, compression: Compression): KeySettings {
-	const routes = (list: ModelRoute[] | null | undefined) => (list && list.length > 0 ? list : null);
-	return {
-		compression,
-		fallback: (key.fallbacks?.length ?? 0) > 0,
-		fallbacks: routes(key.fallbacks),
-		reroutes: routes(key.reroutes),
 	};
 }
 
@@ -140,7 +129,7 @@ export async function openSettingsPanel(ctx: ExtensionCommandContext, remote: Re
 				const next = { ...saved!, [field]: value === ON };
 				setStatus(theme.fg("dim", "Saving…"));
 				try {
-					await key.api.updateApiKey(key.credential.orgId, key.credential.apiKeyId, keySettings(key.key, next));
+					await key.api.updateApiKeyCompression(key.credential.orgId, key.credential.apiKeyId, next);
 					saved = next;
 					setStatus(theme.fg("success", "Saved. Applies from the next request."));
 				} catch (error) {
