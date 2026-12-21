@@ -3,6 +3,7 @@ import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-a
 import { cliContext } from "./cli-context.ts";
 import { consoleUrl, EDGEE_PROVIDER_IDS, mcpDisabledByEnv, mcpUrl } from "./config.ts";
 import { currentCredential, type EdgeeCredential } from "./credentials.ts";
+import { isRelayed, relayHosts } from "./host.ts";
 
 const MCP_TIMEOUT_MS = 10_000;
 /** Early writes can race the gateway's usage ingestion; only warn once failures persist. */
@@ -105,9 +106,14 @@ export class EdgeeSession {
     for (const set of [this.pendingPrs, this.sentPrs, this.pendingCommits, this.sentCommits, this.fallbacksSeen]) set.clear();
   }
 
-  /** True when the current model is served by the Edgee gateway. */
+  /**
+   * True when the current model's requests reach the Edgee gateway: an Edgee provider,
+   * or under `edgee relay` any provider whose host the relay forwards.
+   */
   static usesEdgee(ctx: ExtensionContext): boolean {
-    return ctx.model !== undefined && EDGEE_PROVIDER_IDS.has(ctx.model.provider);
+    if (ctx.model === undefined) return false;
+    const hosts = relayHosts();
+    return hosts ? isRelayed(ctx.model.baseUrl, hosts) : EDGEE_PROVIDER_IDS.has(ctx.model.provider);
   }
 
   /** Console page for this session. */

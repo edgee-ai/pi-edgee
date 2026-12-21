@@ -5,7 +5,7 @@ import { registerEdgeeCommand } from "./commands.ts";
 import { launchedByCli } from "./config.ts";
 import { ConsoleApi } from "./console-api.ts";
 import { currentCredential } from "./credentials.ts";
-import { ompCompanion } from "./host.ts";
+import { companion, ompCompanion, relayHosts } from "./host.ts";
 import { staleCliProviders } from "./legacy.ts";
 import { deriveSessionName, generateSessionName } from "./naming.ts";
 import { initialModels, registerEdgeeProvider } from "./provider.ts";
@@ -41,8 +41,9 @@ export default async function edgee(pi: ExtensionAPI): Promise<void> {
 	loadCliContext();
 	// A launch context this build cannot read must not fall back to a stored login:
 	// that would send traffic to a different account than the CLI selected.
-	// Under omp the CLI owns the provider (models.yml), so only the extras are added.
-	if (!cliContextError() && !ompCompanion()) registerEdgeeProvider(pi, await initialModels());
+	// Under omp (models.yml) or the relay (the agent's own providers) the CLI owns
+	// routing, so only the extras are added.
+	if (!cliContextError() && !companion()) registerEdgeeProvider(pi, await initialModels());
 
 	const session = new EdgeeSession(pi);
 	const statusline = new EdgeeStatusline(session);
@@ -109,11 +110,13 @@ export default async function edgee(pi: ExtensionAPI): Promise<void> {
 		}
 		const placeholder = deriveSessionName(event.prompt);
 		if (placeholder) pi.setSessionName(placeholder);
-		void nameWithModel(pi, ctx, session, event.prompt, placeholder);
+		// Under the relay the model runs on the user's own plan or key: a title call would spend it.
+		if (!relayHosts()) void nameWithModel(pi, ctx, session, event.prompt, placeholder);
 	});
 
 	pi.on("before_provider_headers", (event, ctx) => {
-		if (!EdgeeSession.usesEdgee(ctx)) return;
+		// The relay's proxy adds the Edgee headers itself; on passthrough these would reach the provider.
+		if (relayHosts() || !EdgeeSession.usesEdgee(ctx)) return;
 		Object.assign(event.headers, launchHeaders(session.id, session.agentId));
 	});
 
