@@ -22,7 +22,21 @@ const FALLBACK_CONTEXT_WINDOW = 128_000;
 const FALLBACK_MAX_TOKENS = 16_384;
 
 /** Bump when generated transport or capability configuration changes. */
-const MODEL_CACHE_VERSION = 2;
+const MODEL_CACHE_VERSION = 3;
+
+/**
+ * Claude models verified to take native mid-conversation tool and system changes
+ * (inline tool additions, later `role: "system"` messages): Opus 5.5 through Mantle,
+ * Opus/Sonnet 5.6 through Bedrock's native Messages endpoint. Do not infer support
+ * from the provider or Claude family: Sonnet 5 rejects native tool changes. On 5.6
+ * the alternative (re-rendering `tools`/`system`) invalidates every earlier thinking
+ * block, which these models reject.
+ */
+const NATIVE_TOOL_CHANGE_MODELS = new Set([
+	"anthropic/claude-opus-5-5",
+	"anthropic/claude-opus-5-6",
+	"anthropic/claude-sonnet-5-6",
+]);
 
 /**
  * OpenAI models served over Responses with native mid-conversation updates (later
@@ -133,9 +147,7 @@ export function buildModels(
 				// The gateway maps pi's adaptive control onto whichever Claude upstream it picks.
 				if (anthropic) model.compat = { forceAdaptiveThinking: true } as ChatModelConfig["compat"];
 			}
-			// Verified on Opus 5.5 through Mantle. Do not infer support from the
-			// provider or Claude family: Sonnet 5 rejects native tool changes.
-			if (id === "anthropic/claude-opus-5-5") {
+			if (NATIVE_TOOL_CHANGE_MODELS.has(id)) {
 				model.compat = {
 					...model.compat,
 					supportsMidConvoSystemMessages: true,

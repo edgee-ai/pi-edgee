@@ -96,15 +96,18 @@ describe("buildModels", () => {
 		expect(kimi.thinkingLevelMap).toBeUndefined();
 	});
 
-	it("enables Anthropic-native tool changes only for verified Opus 5.5", () => {
-		const ids = ["anthropic/claude-opus-5-5", "anthropic/claude-opus-5", "anthropic/claude-sonnet-5", "openai/gpt-5.5"];
+	it("enables Anthropic-native tool changes only for verified Claude models", () => {
+		const verified = ["anthropic/claude-opus-5-5", "anthropic/claude-opus-5-6", "anthropic/claude-sonnet-5-6"];
+		const others = ["anthropic/claude-opus-5", "anthropic/claude-sonnet-5", "anthropic/claude-sonnet-5-5", "openai/gpt-5.5"];
 		// Capabilities must also work without best-effort catalog metadata.
-		const [opus, ...others] = buildModels(ids, new Map(), GATEWAY);
-		expect(opus!.compat).toMatchObject({
-			supportsMidConvoSystemMessages: true,
-			supportsMidConvoToolChanges: true,
-		});
-		for (const model of others) {
+		const models = buildModels([...verified, ...others], new Map(), GATEWAY);
+		for (const model of models.slice(0, verified.length)) {
+			expect(model.compat, model.id).toMatchObject({
+				supportsMidConvoSystemMessages: true,
+				supportsMidConvoToolChanges: true,
+			});
+		}
+		for (const model of models.slice(verified.length)) {
 			expect(model.compat ?? {}).not.toHaveProperty("supportsMidConvoSystemMessages", true);
 			expect(model.compat ?? {}).not.toHaveProperty("supportsMidConvoToolChanges", true);
 		}
